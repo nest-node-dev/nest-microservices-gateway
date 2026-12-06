@@ -1,0 +1,61 @@
+services:
+  auth-service:
+    build:
+      context: .
+      args:
+        APP: auth-service
+    environment:
+      AUTH_PORT: 3001
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-real-deployments}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-10}
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "3001"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+
+  orders-service:
+    build:
+      context: .
+      args:
+        APP: orders-service
+    environment:
+      ORDERS_PORT: 3002
+      # Events (order.created) are published to the auth-service notifications handler.
+      AUTH_HOST: auth-service
+      AUTH_PORT: 3001
+    depends_on:
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "3002"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+
+  gateway:
+    build:
+      context: .
+      args:
+        APP: gateway
+    ports:
+      - "${GATEWAY_PORT:-3000}:3000"
+    environment:
+      GATEWAY_PORT: 3000
+      AUTH_HOST: auth-service
+      AUTH_PORT: 3001
+      ORDERS_HOST: orders-service
+      ORDERS_PORT: 3002
+      RPC_TIMEOUT_MS: ${RPC_TIMEOUT_MS:-3000}
+      RPC_READ_RETRIES: ${RPC_READ_RETRIES:-2}
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      orders-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5

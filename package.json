@@ -1,0 +1,81 @@
+{
+  "name": "nest-microservices-gateway",
+  "version": "1.0.0",
+  "description": "NestJS API gateway with auth and orders microservices over TCP",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build:gateway && npm run build:auth && npm run build:orders",
+    "build:gateway": "nest build gateway",
+    "build:auth": "nest build auth-service",
+    "build:orders": "nest build orders-service",
+    "start:gateway": "nest start gateway",
+    "start:auth": "nest start auth-service",
+    "start:orders": "nest start orders-service",
+    "start:dev:gateway": "nest start gateway --watch",
+    "start:dev:auth": "nest start auth-service --watch",
+    "start:dev:orders": "nest start orders-service --watch",
+    "start:dev": "concurrently -n auth,orders,gateway -c blue,green,yellow \"npm:start:dev:auth\" \"npm:start:dev:orders\" \"npm:start:dev:gateway\"",
+    "start:prod:gateway": "node dist/apps/gateway/main.js",
+    "start:prod:auth": "node dist/apps/auth-service/main.js",
+    "start:prod:orders": "node dist/apps/orders-service/main.js",
+    "test": "jest",
+    "test:cov": "jest --coverage"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/config": "^4.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/jwt": "^11.0.0",
+    "@nestjs/microservices": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/swagger": "^11.0.0",
+    "bcryptjs": "^3.0.2",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@nestjs/testing": "^11.0.0",
+    "@types/express": "^5.0.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2"
+  },
+  "jest": {
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": ".",
+    "roots": [
+      "<rootDir>/apps",
+      "<rootDir>/libs"
+    ],
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.ts$": "ts-jest"
+    },
+    "collectCoverageFrom": [
+      "apps/**/*.ts",
+      "libs/**/*.ts",
+      "!**/main.ts",
+      "!**/*.module.ts"
+    ],
+    "coverageDirectory": "coverage",
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^@app/common(|/.*)$": "<rootDir>/libs/common/src/$1"
+    }
+  }
+}
